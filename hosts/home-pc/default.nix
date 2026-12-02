@@ -270,6 +270,7 @@ in
     sops
     graphviz
     gh
+    d2
   ];
 
   virtualisation.docker.enable = true;
