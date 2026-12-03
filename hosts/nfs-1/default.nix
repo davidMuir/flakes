@@ -12,7 +12,10 @@ let
   k8sNode1 = "192.168.100.20";
   homePc = "192.168.100.10";
 
-  exportOptions = "rw,sync,no_subtree_check,all_squash,anonuid=${toString mediaUid},anongid=${toString mediaGid}";
+  squash = "all_squash,anonuid=${toString mediaUid},anongid=${toString mediaGid}";
+  exportOptions = "rw,sync,no_subtree_check,${squash}";
+  # For clients that only read, like the apps on k8s-node-1 serving a library.
+  readOnlyOptions = "ro,sync,no_subtree_check,${squash}";
 in
 {
   imports = [
@@ -27,7 +30,8 @@ in
   # doesn't touch them. It's formatted by hand, once, after the first install:
   #
   #   mkfs.ext4 -L data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
-  #   systemctl start srv-nfs.mount && mkdir /srv/nfs/music && chown 2000:2000 /srv/nfs/music
+  #   systemctl start srv-nfs.mount
+  #   mkdir /srv/nfs/music /srv/nfs/books && chown 2000:2000 /srv/nfs/music /srv/nfs/books
   #   systemctl start nfs-server
   #
   # nofail keeps the VM booting (and reachable over SSH) if the disk goes missing; nfs-server
@@ -47,10 +51,12 @@ in
 
   services.nfs.server = {
     enable = true;
-    # music: Music Assistant's library, mounted by its pod on k8s-node-1. home-pc mounts it too,
-    # to copy music in.
+    # music: Music Assistant's library, mounted by its pod on k8s-node-1.
+    # books: Kavita's library, read-only for its pod on k8s-node-1.
+    # home-pc mounts both read-write, to add to them.
     exports = ''
       /srv/nfs/music  ${k8sNode1}(${exportOptions}) ${homePc}(${exportOptions})
+      /srv/nfs/books  ${k8sNode1}(${readOnlyOptions}) ${homePc}(${exportOptions})
     '';
   };
 
