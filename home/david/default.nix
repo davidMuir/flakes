@@ -156,6 +156,71 @@ in
     };
   };
 
+  programs.ssh = {
+    enable = true;
+    # Only what's set below; home-manager's old built-in defaults are deprecated.
+    enableDefaultConfig = false;
+
+    matchBlocks = {
+      # The Hetzner storage box with the Borg repo. It blocks IPs that make too many failed
+      # logins, and the 1Password agent offers the RSA key first, which the box rejects. So offer
+      # only the ED25519 key it knows. Port 23 is the one with borg; 22 is SFTP only. IPv4 only,
+      # since home-pc has no IPv6 route.
+      "u511894.your-storagebox.de" = {
+        port = 23;
+        addressFamily = "inet";
+        identitiesOnly = true;
+        identityFile = "~/.ssh/id_ed25519.pub";
+      };
+
+      # Every key lives in 1Password.
+      "*" = {
+        identityAgent = "~/.1password/agent.sock";
+      };
+    };
+  };
+
+  # Tags and files the music library on nfs-1 (Music Assistant's /media/music), via home-pc's
+  # NFS mount. The library database stays local in ~/.config/beets: it's SQLite, which doesn't
+  # cope well with NFS.
+  programs.beets = {
+    enable = true;
+    settings = {
+      directory = "/mnt/nfs-1/music";
+      library = "~/.config/beets/library.db";
+      # Default paths: $albumartist/$album/$track $title, plus Compilations/ and Non-Album/.
+
+      import = {
+        # Imports come from a local staging folder; moving empties it as albums are done.
+        move = true;
+        write = true;
+        log = "~/.config/beets/import.log";
+        # Re-running an import over the staging folder skips what's already been imported, but
+        # not what was skipped, so those can be redone by hand.
+        incremental = true;
+        incremental_skip_later = true;
+        # With -q, anything without a confident match is skipped (and logged) to do by hand.
+        quiet_fallback = "skip";
+      };
+
+      plugins = [
+        "chroma" # match by audio fingerprint (AcoustID) when tags are missing or wrong
+        "fromfilename" # guess artist/title from the file name for untagged files
+        "fetchart" # save cover.jpg next to each album, which Music Assistant picks up
+        "lastgenre" # genres from Last.fm
+        "duplicates"
+        "missing"
+        "edit"
+        "info"
+      ];
+    };
+  };
+
+  # Public half of the 1Password ED25519 key, so IdentityFile can pick it out of the agent.
+  home.file.".ssh/id_ed25519.pub".text = ''
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6nzFo+z9m8A6pzc4QLkdivW0KPwDV1G7vsMa+Ngsb7
+  '';
+
   programs.starship = {
     enable = true;
     enableZshIntegration = true;

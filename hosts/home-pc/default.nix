@@ -275,6 +275,14 @@ in
 
   virtualisation.docker.enable = true;
 
+  # Second NVMe (WD_BLACK SN770 2TB, ext4 straight on the disk, label 2tb_nvme). nofail so a dead
+  # or missing disk doesn't stop the boot. Trimmed weekly by services.fstrim, on by default.
+  fileSystems."/data" = {
+    device = "/dev/disk/by-uuid/836bf917-3170-4c1e-8afb-79699efba5db";
+    fsType = "ext4";
+    options = [ "nofail" ];
+  };
+
   # Music Assistant's library on nfs-1, for copying music in. Mounted on first access rather than
   # at boot, so home-pc doesn't wait on nfs-1, and unmounted again after 10 idle minutes. Files
   # show as uid 2000 (nfs-1's media user): nfs-1 maps every write to it, so david can still write.
