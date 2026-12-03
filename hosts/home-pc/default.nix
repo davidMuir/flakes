@@ -283,6 +283,35 @@ in
     options = [ "nofail" ];
   };
 
+  # Nightly Borg backup (modules/borg-backup.nix). /data is mostly Pictures. From home, ~/src is left
+  # out (anything worth keeping is on GitHub), as is everything that can be downloaded or rebuilt.
+  homelab.borgBackup = {
+    enable = true;
+    subaccount = "u511894-sub2";
+    paths = [
+      "/data"
+      "/home/david"
+    ];
+    exclude = [
+      "/data/lost+found"
+      "/home/david/src"
+      "/home/david/.cache"
+      "/home/david/.local/share/Steam"
+      "/home/david/.local/share/Trash"
+      "/home/david/.local/share/uv"
+      "/home/david/.rustup"
+      "/home/david/.cargo"
+      "/home/david/.nuget"
+      "/home/david/.npm"
+      "sh:**/node_modules"
+      "sh:**/.venv"
+    ];
+  };
+  # A desktop: don't suspend halfway through a backup.
+  services.borgbackup.jobs.storagebox.inhibitsSleep = true;
+  # /data is nofail: if the disk is missing, skip the backup rather than record an empty /data.
+  systemd.services.borgbackup-job-storagebox.unitConfig.RequiresMountsFor = [ "/data" ];
+
   # Music Assistant's library on nfs-1, for copying music in. Mounted on first access rather than
   # at boot, so home-pc doesn't wait on nfs-1, and unmounted again after 10 idle minutes. Files
   # show as uid 2000 (nfs-1's media user): nfs-1 maps every write to it, so david can still write.

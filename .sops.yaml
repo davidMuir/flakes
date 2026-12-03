@@ -6,9 +6,15 @@
 keys:
   - &david age1ra9styaqxx3qmq28kzfrspgu9azkgjl08z28hd8yvw6rt0pk6edsxevcxj
   - &home-pc age1k0052ugh99zxsamlje4c8ek7tw5vvg7xzxddwn04uury7tmgavjsryl9kf
+  - &nfs-1 age18vuh02tlqwty2exyn3ezvm5fv0vhdmnkpzmxa0rt7j5v3fsncc8sehvusx
 creation_rules:
   - path_regex: ^secrets/home-pc\.yaml$
     key_groups:
       - age:
           - *david
           - *home-pc
+  - path_regex: ^secrets/nfs-1\.yaml$
+    key_groups:
+      - age:
+          - *david
+          - *nfs-1

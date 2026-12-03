@@ -38,6 +38,7 @@
         modules = [
           ./hosts/home-pc
           ./modules/common.nix
+          ./modules/borg-backup.nix
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           {
@@ -74,6 +75,8 @@
           ./hosts/nfs-1
           ./modules/common.nix
           ./modules/proxmox-vm.nix
+          ./modules/borg-backup.nix
+          sops-nix.nixosModules.sops
         ];
       };
     };
