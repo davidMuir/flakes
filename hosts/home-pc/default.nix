@@ -326,6 +326,18 @@ in
     ];
   };
 
+  # Kavita's library on nfs-1 (ebooks), mounted the same way as the music, for adding books.
+  fileSystems."/mnt/nfs-1/books" = {
+    device = "nfs-1.lan:/srv/nfs/books";
+    fsType = "nfs";
+    options = [
+      "nfsvers=4.2"
+      "noauto"
+      "x-systemd.automount"
+      "x-systemd.idle-timeout=600"
+    ];
+  };
+
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "both";
