@@ -204,6 +204,9 @@ in
       };
 
       plugins = [
+        # Album and track lookups. A plugin since beets 2.x, and only on by default when no plugins
+        # are listed, so it has to be here.
+        "musicbrainz"
         "chroma" # match by audio fingerprint (AcoustID) when tags are missing or wrong
         "fromfilename" # guess artist/title from the file name for untagged files
         "fetchart" # save cover.jpg next to each album, which Music Assistant picks up
@@ -213,6 +216,12 @@ in
         "edit"
         "info"
       ];
+
+      # With more than one metadata source loaded (musicbrainz and chroma), beets penalises every
+      # candidate whose source differs from the files' own, and files from outside beets have
+      # none. That added ~0.1 to every MusicBrainz match, so quiet imports skipped near-perfect
+      # ones.
+      musicbrainz.data_source_mismatch_penalty = 0.0;
     };
   };
 
