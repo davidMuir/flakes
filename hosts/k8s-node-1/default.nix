@@ -73,6 +73,10 @@ in
     package = k3sPkgs.k3s_1_36;
   };
 
+  # For pods' NFS volumes (Music Assistant's library on nfs-1). The kubelet mounts them with the
+  # node's mount, which finds mount.nfs in /run/current-system/sw/bin.
+  boot.supportedFilesystems = [ "nfs" ];
+
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "server";
