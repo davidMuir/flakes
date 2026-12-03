@@ -275,6 +275,20 @@ in
 
   virtualisation.docker.enable = true;
 
+  # Music Assistant's library on nfs-1, for copying music in. Mounted on first access rather than
+  # at boot, so home-pc doesn't wait on nfs-1, and unmounted again after 10 idle minutes. Files
+  # show as uid 2000 (nfs-1's media user): nfs-1 maps every write to it, so david can still write.
+  fileSystems."/mnt/nfs-1/music" = {
+    device = "nfs-1.lan:/srv/nfs/music";
+    fsType = "nfs";
+    options = [
+      "nfsvers=4.2"
+      "noauto"
+      "x-systemd.automount"
+      "x-systemd.idle-timeout=600"
+    ];
+  };
+
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "both";

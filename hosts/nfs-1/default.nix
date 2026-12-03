@@ -7,9 +7,12 @@ let
   mediaUid = 2000;
   mediaGid = 2000;
 
-  # k8s-node-1's LAN address. It's a DHCP lease, so it needs a reservation in UniFi for this to
-  # keep matching.
+  # LAN addresses of the clients. They're DHCP leases, so they need reservations in UniFi for the
+  # exports to keep matching.
   k8sNode1 = "192.168.100.20";
+  homePc = "192.168.100.10";
+
+  exportOptions = "rw,sync,no_subtree_check,all_squash,anonuid=${toString mediaUid},anongid=${toString mediaGid}";
 in
 {
   imports = [
@@ -44,9 +47,10 @@ in
 
   services.nfs.server = {
     enable = true;
-    # music: Music Assistant's library, mounted by its pod on k8s-node-1.
+    # music: Music Assistant's library, mounted by its pod on k8s-node-1. home-pc mounts it too,
+    # to copy music in.
     exports = ''
-      /srv/nfs/music  ${k8sNode1}(rw,sync,no_subtree_check,all_squash,anonuid=${toString mediaUid},anongid=${toString mediaGid})
+      /srv/nfs/music  ${k8sNode1}(${exportOptions}) ${homePc}(${exportOptions})
     '';
   };
 

@@ -18,8 +18,10 @@
 #          --target-host nixos@<ip>
 #      This wipes scsi0. For a host with sops secrets, add `--extra-files <dir>` with its age key
 #      at <dir>/var/lib/sops-nix/key.txt.
-#   4. `sudo tailscale up` on the new host, then deploy changes with
-#      `nixos-rebuild switch --flake ~/flakes#<name> --target-host <name> --use-remote-sudo`.
+#   4. `sudo tailscale up --ssh` on the new host, for remote access. Then deploy changes with
+#      `nixos-rebuild switch --flake ~/flakes#<name> --target-host <name>.lan --sudo`.
+#      Use the .lan name: plain <name> goes over Tailscale SSH, whose check mode waits for a
+#      browser login, so a deploy through it hangs.
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
