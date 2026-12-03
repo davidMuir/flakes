@@ -1,0 +1,65 @@
+{ config, pkgs, ... }:
+
+let
+  # Owns everything under the exports. Clients are squashed to it (all_squash below), so files
+  # written over NFS get the same owner whatever uid the client used. Music Assistant's container
+  # runs as root, for example.
+  mediaUid = 2000;
+  mediaGid = 2000;
+
+  # LAN addresses of the clients. They're DHCP leases, so they need reservations in UniFi for the
+  # exports to keep matching.
+  k8sNode1 = "192.168.100.20";
+  homePc = "192.168.100.10";
+
+  exportOptions = "rw,sync,no_subtree_check,all_squash,anonuid=${toString mediaUid},anongid=${toString mediaGid}";
+in
+{
+  imports = [
+    ./hardware-configuration.nix
+  ];
+
+  networking.hostName = "nfs-1";
+  # 2049: NFSv4. v3 is off below, so rpcbind/mountd/statd ports aren't needed.
+  networking.firewall.allowedTCPPorts = [ 2049 ];
+
+  # The exports live on the VM's second disk (scsi1), outside disko, so reinstalling the OS
+  # doesn't touch them. It's formatted by hand, once, after the first install:
+  #
+  #   mkfs.ext4 -L data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+  #   systemctl start srv-nfs.mount && mkdir /srv/nfs/music && chown 2000:2000 /srv/nfs/music
+  #   systemctl start nfs-server
+  #
+  # nofail keeps the VM booting (and reachable over SSH) if the disk goes missing; nfs-server
+  # requires the mount below, so it won't serve the empty directory underneath instead.
+  fileSystems."/srv/nfs" = {
+    device = "/dev/disk/by-label/data";
+    fsType = "ext4";
+    options = [ "nofail" ];
+  };
+
+  users.groups.media.gid = mediaGid;
+  users.users.media = {
+    isSystemUser = true;
+    uid = mediaUid;
+    group = "media";
+  };
+
+  services.nfs.server = {
+    enable = true;
+    # music: Music Assistant's library, mounted by its pod on k8s-node-1. home-pc mounts it too,
+    # to copy music in.
+    exports = ''
+      /srv/nfs/music  ${k8sNode1}(${exportOptions}) ${homePc}(${exportOptions})
+    '';
+  };
+
+  services.nfs.settings.nfsd = {
+    vers3 = false;
+    udp = false;
+  };
+
+  systemd.services.nfs-server.unitConfig.RequiresMountsFor = [ "/srv/nfs" ];
+
+  system.stateVersion = "26.11";
+}

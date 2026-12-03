@@ -15,6 +15,9 @@
     # Decrypts secrets/ at activation. See .sops.yaml for which keys can read what.
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+    # Disk layouts for VMs installed with nixos-anywhere. See modules/proxmox-vm.nix.
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -61,6 +64,16 @@
           # README in ~/src/k8s).
           ./hosts/k8s-node-1
           ./modules/common.nix
+        ];
+      };
+      nixosConfigurations.nfs-1 = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          # No autoUpgrade: deployed from home-pc with `nixos-rebuild --target-host`, and a reboot
+          # would take Music Assistant's library away from k8s-node-1 mid-stream.
+          ./hosts/nfs-1
+          ./modules/common.nix
+          ./modules/proxmox-vm.nix
         ];
       };
     };
