@@ -61,5 +61,24 @@ in
 
   systemd.services.nfs-server.unitConfig.RequiresMountsFor = [ "/srv/nfs" ];
 
+  # Decrypted with this host's own age key, which isn't in git. On a reinstall, copy it from
+  # 1Password to this path before the first rebuild, or the backup job can't read its secrets.
+  sops = {
+    defaultSopsFile = ../../secrets/nfs-1.yaml;
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+    age.sshKeyPaths = [ ];
+    gnupg.sshKeyPaths = [ ];
+  };
+
+  # Nightly Borg backup of the exports (modules/borg-backup.nix).
+  homelab.borgBackup = {
+    enable = true;
+    subaccount = "u511894-sub1";
+    paths = [ "/srv/nfs" ];
+    exclude = [ "/srv/nfs/lost+found" ];
+  };
+  # Don't back up an empty directory if the data disk isn't mounted.
+  systemd.services.borgbackup-job-storagebox.unitConfig.RequiresMountsFor = [ "/srv/nfs" ];
+
   system.stateVersion = "26.11";
 }
