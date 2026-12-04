@@ -89,39 +89,6 @@ in
     };
   };
 
-  programs.vscode = {
-    enable = true;
-
-    profiles.default = {
-      extensions = with pkgs.vscode-extensions; [
-        # Personal
-
-        esbenp.prettier-vscode
-        bbenoist.nix
-        astro-build.astro-vscode
-        vadimcn.vscode-lldb
-        gleam.gleam
-        hashicorp.terraform
-        redhat.vscode-yaml
-        rust-lang.rust-analyzer
-      ];
-
-      userSettings = {
-        "workbench.sideBar.location" = "left";
-        "explorer.confirmDragAndDrop" = false;
-        "explorer.confirmDelete" = false;
-        "editor.defaultFormatter" = "esbenp.prettier-vscode";
-        "editor.formatOnSave" = true;
-        "rust-analyzer.checkOnSave" = true;
-        "[rust].editor.defaultFormatter" = "rust-lang.rust-analyzer";
-        "typescript.updateImportsOnFileMove.enabled" = true;
-        "editor.inlineSuggest.enabled" = true;
-        "editor.renderWhitespace" = "all";
-        "rust-analyzer.check.command" = "clippy";
-      };
-    };
-  };
-
   programs.alacritty = {
     enable = true;
     theme = "catppuccin_mocha";
@@ -268,6 +235,27 @@ in
         light = "One Light";
         dark = "One Dark";
       };
+      format_on_save = "on";
+      # The terraform extension's language server, swapped for OpenTofu's fork.
+      lsp.terraform-ls.binary = {
+        path = "${pkgs.tofu-ls}/bin/tofu-ls";
+        arguments = [ "serve" ];
+      };
+      # Formats exactly as CI's `tofu fmt -check` expects, even while the language server isn't up.
+      languages =
+        let
+          tofuFmt.formatter.external = {
+            command = "${pkgs.opentofu}/bin/tofu";
+            arguments = [
+              "fmt"
+              "-"
+            ];
+          };
+        in
+        {
+          Terraform = tofuFmt;
+          "Terraform Vars" = tofuFmt;
+        };
     };
   };
 

@@ -271,6 +271,7 @@ in
     graphviz
     gh
     d2
+    opentofu
   ];
 
   virtualisation.docker.enable = true;
