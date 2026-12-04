@@ -31,7 +31,8 @@ in
   #
   #   mkfs.ext4 -L data /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
   #   systemctl start srv-nfs.mount
-  #   mkdir /srv/nfs/music /srv/nfs/books && chown 2000:2000 /srv/nfs/music /srv/nfs/books
+  #   mkdir /srv/nfs/music /srv/nfs/books /srv/nfs/files
+  #   chown 2000:2000 /srv/nfs/music /srv/nfs/books /srv/nfs/files
   #   systemctl start nfs-server
   #
   # nofail keeps the VM booting (and reachable over SSH) if the disk goes missing; nfs-server
@@ -53,10 +54,12 @@ in
     enable = true;
     # music: Music Assistant's library, mounted by its pod on k8s-node-1.
     # books: Kavita's library, read-only for its pod on k8s-node-1.
-    # home-pc mounts both read-write, to add to them.
+    # files: general household file sharing, served by copyparty on k8s-node-1.
+    # home-pc mounts them all read-write.
     exports = ''
       /srv/nfs/music  ${k8sNode1}(${exportOptions}) ${homePc}(${exportOptions})
       /srv/nfs/books  ${k8sNode1}(${readOnlyOptions}) ${homePc}(${exportOptions})
+      /srv/nfs/files  ${k8sNode1}(${exportOptions}) ${homePc}(${exportOptions})
     '';
   };
 

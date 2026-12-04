@@ -339,6 +339,19 @@ in
     ];
   };
 
+  # The household file share on nfs-1, mounted the same way. copyparty serves the same folder at
+  # https://files.tail6beca.ts.net and http://files.lan.
+  fileSystems."/mnt/nfs-1/files" = {
+    device = "nfs-1.lan:/srv/nfs/files";
+    fsType = "nfs";
+    options = [
+      "nfsvers=4.2"
+      "noauto"
+      "x-systemd.automount"
+      "x-systemd.idle-timeout=600"
+    ];
+  };
+
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "both";
